@@ -71,14 +71,16 @@
 
 <script>
 // ==============================================
-// FIXED: Matches what your Reading pages actually save
+// FIXED: Reads from ALL 3 Reading passage keys separately
 // ==============================================
 const LISTENING_PREFIX = 'Cambridge20_Test2_Listening';
-const READING_KEY = 'Cambridge20_Test1_Reading';  // ✅ Matches your Reading pages
+const READING_P1_KEY = 'Cambridge20_Test2_Reading_Passage1';
+const READING_P2_KEY = 'Cambridge20_Test2_Reading_Passage2';
+const READING_P3_KEY = 'Cambridge20_Test2_Reading_Passage3';
 const WRITING_T1_KEY   = 'Cambridge20_Test2_Writing_Task1_Beechwood_writingTask1';
 const WRITING_T2_KEY   = 'Cambridge20_Test2_Writing_Task2_SchoolHolidays_writingTask2';
 
-const ALL_KEYS = Object.keys(localStorage).filter(k => k.startsWith('Cambridge20_Test'));
+const ALL_KEYS = Object.keys(localStorage).filter(k => k.startsWith('Cambridge20_Test2'));
 
 // Get answer by prefix + question number
 function getAnswer(prefix, qNum) {
@@ -112,7 +114,7 @@ function renderWriting(containerId, key) {
     container.innerHTML = content ? content.trim() : '<span class="empty">— No response saved —</span>';
 }
 
-// Download — ✅ Fixed missing READING_PREFIX
+// Download — ✅ Now reads from all 3 keys
 function downloadAnswers() {
     let text = 'YOUR ANSWERS — Cambridge 20 Test 2\n';
     text += 'Generated: ' + new Date().toLocaleString() + '\n';
@@ -124,8 +126,17 @@ function downloadAnswers() {
     }
 
     text += '\n📖 READING\n' + '-'.repeat(35) + '\n';
-    for (let q = 1; q <= 40; q++) {
-        text += `Q${String(q).padStart(2,' ')}: ${getAnswer(READING_KEY, q) || '—'}\n`;
+    // Passage 1: Q1–13
+    for (let q = 1; q <= 13; q++) {
+        text += `Q${String(q).padStart(2,' ')}: ${getAnswer(READING_P1_KEY, q) || '—'}\n`;
+    }
+    // Passage 2: Q14–26
+    for (let q = 14; q <= 26; q++) {
+        text += `Q${String(q).padStart(2,' ')}: ${getAnswer(READING_P2_KEY, q) || '—'}\n`;
+    }
+    // Passage 3: Q27–40
+    for (let q = 27; q <= 40; q++) {
+        text += `Q${String(q).padStart(2,' ')}: ${getAnswer(READING_P3_KEY, q) || '—'}\n`;
     }
 
     text += '\n✍️ WRITING\n' + '-'.repeat(35) + '\n';
@@ -151,7 +162,7 @@ function clearAllData() {
     location.reload();
 }
 
-// Load everything — ✅ Use single READING_KEY for all passages
+// Load everything — ✅ Each passage uses its own key
 document.addEventListener('DOMContentLoaded', () => {
     // Listening
     renderSection('listening-p1', LISTENING_PREFIX, 1, 10);
@@ -159,10 +170,10 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSection('listening-p3', LISTENING_PREFIX, 21, 30);
     renderSection('listening-p4', LISTENING_PREFIX, 31, 40);
 
-    // Reading — ✅ All 3 passages use the SAME storage key
-    renderSection('reading-p1', READING_KEY, 1, 13);
-    renderSection('reading-p2', READING_KEY, 14, 26);
-    renderSection('reading-p3', READING_KEY, 27, 40);
+    // Reading — ✅ Each passage uses its OWN storage key!
+    renderSection('reading-p1', READING_P1_KEY, 1, 13);
+    renderSection('reading-p2', READING_P2_KEY, 14, 26);
+    renderSection('reading-p3', READING_P3_KEY, 27, 40);
 
     // Writing
     renderWriting('writing-task1', WRITING_T1_KEY);
