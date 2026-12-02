@@ -71,16 +71,14 @@
 
 <script>
 // ==============================================
-// UPDATED FOR: Cambridge 20 Test 2
+// FIXED: Matches what your Reading pages actually save
 // ==============================================
 const LISTENING_PREFIX = 'Cambridge20_Test2_Listening';
-const READING_P1_KEY = 'Cambridge20_Test2_Reading_Passage1';
-const READING_P2_KEY = 'Cambridge20_Test2_Reading_Passage2';
-const READING_P3_KEY = 'Cambridge20_Test2_Reading_Passage3';
+const READING_KEY = 'Cambridge20_Test1_Reading';  // ✅ Matches your Reading pages
 const WRITING_T1_KEY   = 'Cambridge20_Test2_Writing_Task1_Beechwood_writingTask1';
 const WRITING_T2_KEY   = 'Cambridge20_Test2_Writing_Task2_SchoolHolidays_writingTask2';
 
-const ALL_KEYS = Object.keys(localStorage).filter(k => k.startsWith('Cambridge20_Test2'));
+const ALL_KEYS = Object.keys(localStorage).filter(k => k.startsWith('Cambridge20_Test'));
 
 // Get answer by prefix + question number
 function getAnswer(prefix, qNum) {
@@ -88,7 +86,7 @@ function getAnswer(prefix, qNum) {
     return val ? val.trim() : '';
 }
 
-// Build answer row — matches your format exactly
+// Build answer row
 function makeRow(qNum, answer) {
     const display = answer ? answer : '<span class="empty">— No answer —</span>';
     return `<div class="answer-row">
@@ -114,7 +112,7 @@ function renderWriting(containerId, key) {
     container.innerHTML = content ? content.trim() : '<span class="empty">— No response saved —</span>';
 }
 
-// Download
+// Download — ✅ Fixed missing READING_PREFIX
 function downloadAnswers() {
     let text = 'YOUR ANSWERS — Cambridge 20 Test 2\n';
     text += 'Generated: ' + new Date().toLocaleString() + '\n';
@@ -127,7 +125,7 @@ function downloadAnswers() {
 
     text += '\n📖 READING\n' + '-'.repeat(35) + '\n';
     for (let q = 1; q <= 40; q++) {
-        text += `Q${String(q).padStart(2,' ')}: ${getAnswer(READING_PREFIX, q) || '—'}\n`;
+        text += `Q${String(q).padStart(2,' ')}: ${getAnswer(READING_KEY, q) || '—'}\n`;
     }
 
     text += '\n✍️ WRITING\n' + '-'.repeat(35) + '\n';
@@ -147,24 +145,24 @@ function downloadAnswers() {
 
 // Clear
 function clearAllData() {
-    if (!confirm('⚠️ Clear ALL answers for Cambridge 20 Test 2?\nThis cannot be undone.')) return;
+    if (!confirm('⚠️ Clear ALL answers?\nThis cannot be undone.')) return;
     ALL_KEYS.forEach(k => localStorage.removeItem(k));
     alert('✅ All answers cleared.');
     location.reload();
 }
 
-// Load everything
+// Load everything — ✅ Use single READING_KEY for all passages
 document.addEventListener('DOMContentLoaded', () => {
-    // Listening — all 4 parts
+    // Listening
     renderSection('listening-p1', LISTENING_PREFIX, 1, 10);
     renderSection('listening-p2', LISTENING_PREFIX, 11, 20);
     renderSection('listening-p3', LISTENING_PREFIX, 21, 30);
     renderSection('listening-p4', LISTENING_PREFIX, 31, 40);
 
-   // Reading — all 3 passages ✅ FIXED
-renderSection('reading-p1', READING_P1_KEY, 1, 13);
-renderSection('reading-p2', READING_P2_KEY, 14, 26);
-renderSection('reading-p3', READING_P3_KEY, 27, 40);
+    // Reading — ✅ All 3 passages use the SAME storage key
+    renderSection('reading-p1', READING_KEY, 1, 13);
+    renderSection('reading-p2', READING_KEY, 14, 26);
+    renderSection('reading-p3', READING_KEY, 27, 40);
 
     // Writing
     renderWriting('writing-task1', WRITING_T1_KEY);
