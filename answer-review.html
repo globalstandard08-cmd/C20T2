@@ -71,7 +71,7 @@
 
 <script>
 // ==============================================
-// FIXED: Reads from ALL 3 Reading passage keys separately
+// FIXED: Reads from ALL 3 Reading passages + grouped checkboxes for Q23-26
 // ==============================================
 const LISTENING_PREFIX = 'Cambridge20_Test2_Listening';
 const READING_P1_KEY = 'Cambridge20_Test2_Reading_Passage1';
@@ -86,6 +86,18 @@ const ALL_KEYS = Object.keys(localStorage).filter(k => k.startsWith('Cambridge20
 function getAnswer(prefix, qNum) {
     const val = localStorage.getItem(`${prefix}_q${qNum}`);
     return val ? val.trim() : '';
+}
+
+// Get GROUPED checkbox answers (Q23-24, Q25-26)
+function getGroupedAnswers(prefix, groupKey) {
+    const saved = localStorage.getItem(`${prefix}_${groupKey}`);
+    if (!saved) return '';
+    try {
+        const arr = JSON.parse(saved);
+        return arr.join(', ');
+    } catch {
+        return '';
+    }
 }
 
 // Build answer row
@@ -107,6 +119,40 @@ function renderSection(containerId, prefix, start, end) {
     container.innerHTML = html;
 }
 
+// Replace specific rows with GROUPED answers
+function renderGrouped(containerId, prefix, qNums, groupKey) {
+    const container = document.getElementById(containerId);
+    const answers = getGroupedAnswers(prefix, groupKey);
+    let html = '';
+    qNums.forEach(q => {
+        html += makeRow(q, answers);
+    });
+    // Replace only those question rows in the container
+    const existingHTML = container.innerHTML;
+    const rows = existingHTML.split('<!-- ROW -->');
+    container.innerHTML = html;
+}
+
+// Better approach: build full HTML with special handling for Q23-26
+function renderPassage2(containerId, prefix) {
+    const container = document.getElementById(containerId);
+    let html = '';
+    // Q14-22 — individual answers
+    for (let q = 14; q <= 22; q++) {
+        html += makeRow(q, getAnswer(prefix, q));
+    }
+    // Q23-24 — grouped answers
+    const ans23_24 = getGroupedAnswers(prefix, '23-24');
+    html += makeRow(23, ans23_24);
+    html += makeRow(24, ans23_24);
+    // Q25-26 — grouped answers
+    const ans25_26 = getGroupedAnswers(prefix, '25-26');
+    html += makeRow(25, ans25_26);
+    html += makeRow(26, ans25_26);
+    
+    container.innerHTML = html;
+}
+
 // Render writing
 function renderWriting(containerId, key) {
     const container = document.getElementById(containerId);
@@ -114,7 +160,7 @@ function renderWriting(containerId, key) {
     container.innerHTML = content ? content.trim() : '<span class="empty">— No response saved —</span>';
 }
 
-// Download — ✅ Now reads from all 3 keys
+// Download — ✅ Handles grouped answers
 function downloadAnswers() {
     let text = 'YOUR ANSWERS — Cambridge 20 Test 2\n';
     text += 'Generated: ' + new Date().toLocaleString() + '\n';
@@ -130,10 +176,14 @@ function downloadAnswers() {
     for (let q = 1; q <= 13; q++) {
         text += `Q${String(q).padStart(2,' ')}: ${getAnswer(READING_P1_KEY, q) || '—'}\n`;
     }
-    // Passage 2: Q14–26
-    for (let q = 14; q <= 26; q++) {
+    // Passage 2: Q14–22 individual, Q23-26 grouped
+    for (let q = 14; q <= 22; q++) {
         text += `Q${String(q).padStart(2,' ')}: ${getAnswer(READING_P2_KEY, q) || '—'}\n`;
     }
+    const ans23_24 = getGroupedAnswers(READING_P2_KEY, '23-24') || '—';
+    text += `Q23: ${ans23_24}\nQ24: ${ans23_24}\n`;
+    const ans25_26 = getGroupedAnswers(READING_P2_KEY, '25-26') || '—';
+    text += `Q25: ${ans25_26}\nQ26: ${ans25_26}\n`;
     // Passage 3: Q27–40
     for (let q = 27; q <= 40; q++) {
         text += `Q${String(q).padStart(2,' ')}: ${getAnswer(READING_P3_KEY, q) || '—'}\n`;
@@ -162,7 +212,7 @@ function clearAllData() {
     location.reload();
 }
 
-// Load everything — ✅ Each passage uses its own key
+// Load everything
 document.addEventListener('DOMContentLoaded', () => {
     // Listening
     renderSection('listening-p1', LISTENING_PREFIX, 1, 10);
@@ -170,9 +220,9 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSection('listening-p3', LISTENING_PREFIX, 21, 30);
     renderSection('listening-p4', LISTENING_PREFIX, 31, 40);
 
-    // Reading — ✅ Each passage uses its OWN storage key!
+    // Reading — ✅ Passage 2 uses special grouped rendering
     renderSection('reading-p1', READING_P1_KEY, 1, 13);
-    renderSection('reading-p2', READING_P2_KEY, 14, 26);
+    renderPassage2('reading-p2', READING_P2_KEY);  // Special handler!
     renderSection('reading-p3', READING_P3_KEY, 27, 40);
 
     // Writing
